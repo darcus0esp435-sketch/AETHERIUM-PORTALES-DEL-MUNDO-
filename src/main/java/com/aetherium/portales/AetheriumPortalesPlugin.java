@@ -9,16 +9,19 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class AetheriumPortalesPlugin extends JavaPlugin {
     private PortalRegistry registry;
     private PortalTravelService travelService;
+    private RiftPortalBridge riftBridge;
     @Override public void onEnable() {
         saveDefaultConfig(); registry=new PortalRegistry(this); registry.load();
         travelService=new PortalTravelService(this,registry);
+        riftBridge=new RiftPortalBridge(registry);
         getServer().getScheduler().runTaskTimer(this,registry::expireTemporaryPortals,20L,20L*30L);
         getCommand("aeportal").setExecutor(this::onPortalCommand);
-        getLogger().info("AETHERIUM-PORTALES-DEL-MUNDO 0.2.0 habilitado.");
+        getLogger().info("AETHERIUM-PORTALES-DEL-MUNDO 0.3.1 habilitado.");
     }
     @Override public void onDisable(){if(registry!=null)registry.save();}
     public PortalRegistry registry(){return registry;}
     public PortalTravelService travel(){return travelService;}
+    public RiftPortalBridge riftBridge(){return riftBridge;}
 
     private boolean onPortalCommand(CommandSender sender,Command command,String label,String[] args){
         if(args.length==2 && args[0].equalsIgnoreCase("travel")){
