@@ -1,0 +1,8 @@
+portals:
+  rifts:
+    lifetime-seconds: 3600
+  dimensional-field:
+    enabled: true
+    client-channel: "aetherium:portal_field"
+  arrival:
+    mode: "configured-destination"
