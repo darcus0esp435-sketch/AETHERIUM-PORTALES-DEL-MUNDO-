@@ -1,0 +1,6 @@
+name: AETHERIUM-PORTALES-DEL-MUNDO
+version: 0.1.0
+main: com.aetherium.portales.AetheriumPortalesPlugin
+api-version: '1.21'
+authors: [AETHERIUM]
+description: Portales permanentes, conexiones interdimensionales y Grietas temporales.
