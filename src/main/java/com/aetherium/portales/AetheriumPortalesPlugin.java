@@ -15,7 +15,7 @@ public final class AetheriumPortalesPlugin extends JavaPlugin {
         registry.load();
         getServer().getScheduler().runTaskTimer(this, registry::expireTemporaryPortals, 20L, 20L * 30L);
         getCommand("aeportal").setExecutor(this::onPortalCommand);
-        getLogger().info("AETHERIUM-PORTALES-DEL-MUNDO 0.1.0 habilitado.");
+        getLogger().info("AETHERIUM-PORTALES-DEL-MUNDO 0.2.0 habilitado.");
     }
 
     @Override public void onDisable() { if (registry != null) registry.save(); }
