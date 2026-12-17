@@ -86,6 +86,7 @@ public final class PortalRegistry {
     }
     public synchronized Optional<PortalAccessPolicy.PortalRule> accessRule(String portalId) { return Optional.ofNullable(accessRules.get(portalId)); }
     public synchronized boolean mayEnter(String portalId, PortalAccessPolicy.Traveller traveller) {
+        if (!portals.containsKey(portalId)) return false;
         PortalAccessPolicy.PortalRule rule = accessRules.get(portalId);
         return rule == null || new PortalAccessPolicy().mayEnter(traveller, rule);
     }
