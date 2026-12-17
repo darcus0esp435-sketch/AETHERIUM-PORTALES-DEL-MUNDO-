@@ -7,7 +7,7 @@ description: Portales permanentes, conexiones interdimensionales y Grietas tempo
 commands:
   aeportal:
     description: Administra el registro de portales permanentes y Grietas.
-    usage: /aeportal list|permanent|rift
+    usage: /aeportal check|access|list|permanent|rift
 permissions:
   aetherium.portals.admin:
     description: Permite administrar los portales interdimensionales.
