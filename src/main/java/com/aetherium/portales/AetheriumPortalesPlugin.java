@@ -2,6 +2,8 @@ package com.aetherium.portales;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import java.util.Set;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AetheriumPortalesPlugin extends JavaPlugin {
@@ -21,6 +23,21 @@ public final class AetheriumPortalesPlugin extends JavaPlugin {
 
     private boolean onPortalCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("aetherium.portals.admin")) { sender.sendMessage("§cNo tienes permiso."); return true; }
+        if (args.length == 2 && args[0].equalsIgnoreCase("check") && sender instanceof Player player) {
+            boolean allowed = registry.mayEnter(args[1], new PortalAccessPolicy.Traveller(player.getUniqueId(),
+                    player.getEffectivePermissions().stream().filter(p -> p.getValue()).map(p -> p.getPermission()).collect(java.util.stream.Collectors.toSet()),
+                    Set.of(), player.hasPermission("aetherium.portals.invited." + args[1]), player.hasPermission("aetherium.portals.admin")));
+            sender.sendMessage(allowed ? "§aTienes autorización para este portal." : "§cNo cumples las condiciones de acceso."); return true;
+        }
+        if (args.length == 6 && args[0].equalsIgnoreCase("access")) {
+            try {
+                var category = PortalAccessPolicy.Category.valueOf(args[2].toUpperCase(java.util.Locale.ROOT));
+                var rule = new PortalAccessPolicy.PortalRule(category, args[3].equals("-") ? "" : args[3],
+                        args[4].equals("-") ? "" : args[4].toLowerCase(java.util.Locale.ROOT), Boolean.parseBoolean(args[5]), true);
+                registry.setAccessRule(args[1], rule); sender.sendMessage("§aRegla de acceso guardada para §e" + args[1]);
+            } catch (RuntimeException ex) { sender.sendMessage("§cRegla inválida: " + ex.getMessage()); }
+            return true;
+        }
         if (args.length == 1 && args[0].equalsIgnoreCase("list")) {
             sender.sendMessage("§6Portales registrados:");
             for (PortalRegistry.Portal p : registry.all()) {
@@ -44,7 +61,7 @@ public final class AetheriumPortalesPlugin extends JavaPlugin {
             } catch (IllegalArgumentException ex) { sender.sendMessage("§c" + ex.getMessage()); }
             return true;
         }
-        sender.sendMessage("§eUso: /aeportal list | /aeportal permanent <id> <origen> <destino> [categoría] | /aeportal rift <id> <origen> <destino> [categoría]");
+        sender.sendMessage("§eUso: /aeportal check <id> | access <id> <categoría> <permiso|-> <facción|-> <invitación true|false> | list | permanent <id> <origen> <destino> [categoría] | /aeportal rift <id> <origen> <destino> [categoría]");
         return true;
     }
 }
