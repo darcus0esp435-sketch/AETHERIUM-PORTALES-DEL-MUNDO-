@@ -18,7 +18,7 @@ public final class AetheriumPortalesPlugin extends JavaPlugin {
         tradeRoutes=new PortalTradeRouteService(this,registry);tradeRoutes.load();
         getServer().getScheduler().runTaskTimer(this,registry::expireTemporaryPortals,20L,20L*30L);
         getCommand("aeportal").setExecutor(this::onPortalCommand);
-        getLogger().info("AETHERIUM-PORTALES-DEL-MUNDO 0.3.1 habilitado.");
+        getLogger().info("AETHERIUM-PORTALES-DEL-MUNDO 0.3.3 habilitado.");
     }
     @Override public void onDisable(){if(tradeRoutes!=null)tradeRoutes.save();if(registry!=null)registry.save();}
     public PortalRegistry registry(){return registry;}
