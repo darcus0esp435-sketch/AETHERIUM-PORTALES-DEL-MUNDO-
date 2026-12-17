@@ -10,18 +10,21 @@ public final class AetheriumPortalesPlugin extends JavaPlugin {
     private PortalRegistry registry;
     private PortalTravelService travelService;
     private RiftPortalBridge riftBridge;
+    private PortalTradeRouteService tradeRoutes;
     @Override public void onEnable() {
         saveDefaultConfig(); registry=new PortalRegistry(this); registry.load();
         travelService=new PortalTravelService(this,registry);
         riftBridge=new RiftPortalBridge(registry);
+        tradeRoutes=new PortalTradeRouteService(this,registry);tradeRoutes.load();
         getServer().getScheduler().runTaskTimer(this,registry::expireTemporaryPortals,20L,20L*30L);
         getCommand("aeportal").setExecutor(this::onPortalCommand);
         getLogger().info("AETHERIUM-PORTALES-DEL-MUNDO 0.3.1 habilitado.");
     }
-    @Override public void onDisable(){if(registry!=null)registry.save();}
+    @Override public void onDisable(){if(tradeRoutes!=null)tradeRoutes.save();if(registry!=null)registry.save();}
     public PortalRegistry registry(){return registry;}
     public PortalTravelService travel(){return travelService;}
     public RiftPortalBridge riftBridge(){return riftBridge;}
+    public PortalTradeRouteService tradeRoutes(){return tradeRoutes;}
 
     private boolean onPortalCommand(CommandSender sender,Command command,String label,String[] args){
         if(args.length==2 && args[0].equalsIgnoreCase("travel")){
@@ -51,8 +54,22 @@ public final class AetheriumPortalesPlugin extends JavaPlugin {
             }catch(RuntimeException ex){sender.sendMessage("§cRegla inválida: "+ex.getMessage());}return true;
         }
         if(args.length==1&&args[0].equalsIgnoreCase("list")){sender.sendMessage("§6Portales registrados:");for(var p:registry.all())sender.sendMessage("§e"+p.id()+" §7"+p.lifecycle()+" §8"+p.sourceWorld()+" → "+p.destinationWorld());return true;}
+        if(args.length==2&&args[0].equalsIgnoreCase("trade")&&args[1].equalsIgnoreCase("list")){
+            sender.sendMessage("§6Rutas comerciales permanentes:");
+            for(String id:tradeRoutes.enabledRoutes())sender.sendMessage("§a- §e"+id);
+            return true;
+        }
+        if(args.length==3&&args[0].equalsIgnoreCase("trade")){
+            if(!args[2].equalsIgnoreCase("true")&&!args[2].equalsIgnoreCase("false")){
+                sender.sendMessage("§cUsa true o false.");return true;
+            }
+            try{tradeRoutes.setEnabled(args[1],Boolean.parseBoolean(args[2]));
+                sender.sendMessage("§aRuta comercial "+(Boolean.parseBoolean(args[2])?"habilitada":"deshabilitada")+" para §e"+args[1]);
+            }catch(IllegalArgumentException ex){sender.sendMessage("§c"+ex.getMessage());}
+            return true;
+        }
         if(args.length>=4&&args[0].equalsIgnoreCase("permanent")){try{var p=registry.registerPermanent(args[1],args[2],args[3],args.length>=5?args[4]:"WORLD");sender.sendMessage("§aPortal permanente registrado: §e"+p.id());}catch(IllegalArgumentException ex){sender.sendMessage("§c"+ex.getMessage());}return true;}
         if(args.length>=4&&args[0].equalsIgnoreCase("rift")){try{var p=registry.registerRift(args[1],args[2],args[3],args.length>=5?args[4]:"EXPEDITION");sender.sendMessage("§aGrieta registrada por 1 hora: §e"+p.id());}catch(IllegalArgumentException ex){sender.sendMessage("§c"+ex.getMessage());}return true;}
-        sender.sendMessage("§eUso: /aeportal travel <id> | check <id> | access <id> <categoría> <permiso|-> <facción|-> <invitación true|false> | list | permanent <id> <origen> <destino> [categoría] | rift <id> <origen> <destino> [categoría]");return true;
+        sender.sendMessage("§eUso: /aeportal travel <id> | check <id> | access <id> <categoría> <permiso|-> <facción|-> <invitación true|false> | list | trade <id> <true|false> | trade list | permanent <id> <origen> <destino> [categoría] | rift <id> <origen> <destino> [categoría]");return true;
     }
 }
