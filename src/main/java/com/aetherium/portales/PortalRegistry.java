@@ -16,6 +16,7 @@ public final class PortalRegistry {
     private final JavaPlugin plugin;
     private final File file;
     private final Map<String, Portal> portals = new HashMap<>();
+    private final Map<String, PortalAccessPolicy.PortalRule> accessRules = new HashMap<>();
 
     public PortalRegistry(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -23,7 +24,7 @@ public final class PortalRegistry {
     }
 
     public synchronized void load() {
-        portals.clear();
+        portals.clear(); accessRules.clear();
         if (!file.exists()) return;
         YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection root = y.getConfigurationSection("portals");
@@ -38,6 +39,16 @@ public final class PortalRegistry {
             } catch (RuntimeException ex) {
                 plugin.getLogger().warning("Portal ignorado por datos inválidos: " + id);
             }
+        }
+        ConfigurationSection access = y.getConfigurationSection("access-rules");
+        if (access != null) for (String id : access.getKeys(false)) {
+            ConfigurationSection rule = access.getConfigurationSection(id);
+            if (rule == null) continue;
+            try { accessRules.put(id, new PortalAccessPolicy.PortalRule(
+                    PortalAccessPolicy.Category.valueOf(rule.getString("category", "WORLD")),
+                    rule.getString("permission", ""), rule.getString("faction", ""),
+                    rule.getBoolean("invitation-required", false), rule.getBoolean("enabled", true))); }
+            catch (RuntimeException ex) { plugin.getLogger().warning("Regla de acceso inválida: " + id); }
         }
         expireTemporaryPortals();
     }
@@ -69,6 +80,16 @@ public final class PortalRegistry {
         if (changed) save();
     }
 
+    public synchronized void setAccessRule(String portalId, PortalAccessPolicy.PortalRule rule) {
+        if (!portals.containsKey(portalId)) throw new IllegalArgumentException("Portal desconocido: " + portalId);
+        accessRules.put(portalId, Objects.requireNonNull(rule)); save();
+    }
+    public synchronized Optional<PortalAccessPolicy.PortalRule> accessRule(String portalId) { return Optional.ofNullable(accessRules.get(portalId)); }
+    public synchronized boolean mayEnter(String portalId, PortalAccessPolicy.Traveller traveller) {
+        PortalAccessPolicy.PortalRule rule = accessRules.get(portalId);
+        return rule == null || new PortalAccessPolicy().mayEnter(traveller, rule);
+    }
+
     public synchronized Optional<Portal> find(String id) { return Optional.ofNullable(portals.get(id)); }
     public synchronized Collection<Portal> all() { return List.copyOf(portals.values()); }
 
@@ -82,6 +103,12 @@ public final class PortalRegistry {
             y.set(path + ".created-at", p.createdAt());
             y.set(path + ".expires-at", p.expiresAt());
             y.set(path + ".category", p.category());
+        }
+        for (var entry : accessRules.entrySet()) {
+            String p = "access-rules." + entry.getKey(); PortalAccessPolicy.PortalRule rule = entry.getValue();
+            y.set(p + ".category", rule.category().name()); y.set(p + ".permission", rule.requiredPermission());
+            y.set(p + ".faction", rule.requiredFactionId()); y.set(p + ".invitation-required", rule.invitationRequired());
+            y.set(p + ".enabled", rule.enabled());
         }
         try {
             if (!plugin.getDataFolder().exists()) plugin.getDataFolder().mkdirs();
