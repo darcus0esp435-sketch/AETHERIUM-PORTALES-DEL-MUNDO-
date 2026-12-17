@@ -35,6 +35,7 @@ public final class AetheriumPortalesPlugin extends JavaPlugin {
                 case UNKNOWN_PORTAL -> player.sendMessage("§cPortal desconocido.");
                 case WRONG_SOURCE_WORLD -> player.sendMessage("§cNo estás en el mundo de origen del portal.");
                 case ACCESS_DENIED -> player.sendMessage("§cNo cumples las condiciones de acceso.");
+                case RIFT_JOIN_REQUIRED -> player.sendMessage("§cLas Grietas requieren la entrada validada por AETHERIUM-GRIETAS; usa su sistema de participación.");
                 case DESTINATION_UNAVAILABLE -> player.sendMessage("§cEl mundo de destino no está disponible.");
                 case TELEPORT_FAILED -> player.sendMessage("§cNo se pudo completar el viaje.");
             } return true;
