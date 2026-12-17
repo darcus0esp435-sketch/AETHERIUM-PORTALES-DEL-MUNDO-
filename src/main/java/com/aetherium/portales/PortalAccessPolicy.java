@@ -13,7 +13,8 @@ public final class PortalAccessPolicy {
         public Traveller {
             if (playerId == null) throw new IllegalArgumentException("Jugador requerido.");
             permissions = permissions == null ? Set.of() : Set.copyOf(permissions);
-            factionIds = factionIds == null ? Set.of() : Set.copyOf(factionIds);
+            if (factionIds == null) factionIds = Set.of();
+            else factionIds = factionIds.stream().map(id -> id.toLowerCase(Locale.ROOT)).collect(java.util.stream.Collectors.toUnmodifiableSet());
         }
         public boolean hasPermission(String permission) { return permissions.contains(permission); }
     }
