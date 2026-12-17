@@ -91,6 +91,15 @@ public final class PortalRegistry {
         return rule == null || new PortalAccessPolicy().mayEnter(traveller, rule);
     }
 
+    public synchronized boolean removeTemporary(String id) {
+        Portal portal = portals.get(id);
+        if (portal == null || portal.lifecycle() != Lifecycle.TEMPORARY) return false;
+        portals.remove(id);
+        accessRules.remove(id);
+        save();
+        return true;
+    }
+
     public synchronized Optional<Portal> find(String id) { return Optional.ofNullable(portals.get(id)); }
     public synchronized Collection<Portal> all() { return List.copyOf(portals.values()); }
 
