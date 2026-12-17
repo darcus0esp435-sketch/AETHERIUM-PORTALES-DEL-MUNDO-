@@ -1,13 +1,13 @@
 name: AETHERIUM-PORTALES-DEL-MUNDO
-version: 0.2.0
+version: 0.3.0
 main: com.aetherium.portales.AetheriumPortalesPlugin
 api-version: '1.21'
 authors: [AETHERIUM]
 description: Portales permanentes, conexiones interdimensionales y Grietas temporales.
 commands:
   aeportal:
-    description: Administra el registro de portales permanentes y Grietas.
-    usage: /aeportal check|access|list|permanent|rift
+    description: Administra portales y viaja mediante validación de acceso.
+    usage: /aeportal travel|check|access|list|permanent|rift
 permissions:
   aetherium.portals.admin:
     description: Permite administrar los portales interdimensionales.
