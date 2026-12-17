@@ -19,6 +19,8 @@ public final class RiftPortalBridge {
         return portals.registerRift(portalId, originWorld, riftWorld, "RIFT");
     }
 
+    public boolean close(String riftId) { return portals.removeTemporary("rift:" + requireId(riftId)); }
+
     public boolean isRegistered(String riftId) {
         return portals.find("rift:" + requireId(riftId))
                 .filter(p -> p.lifecycle() == PortalRegistry.Lifecycle.TEMPORARY)
